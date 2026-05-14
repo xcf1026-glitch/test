@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國小高年級數學小複習 - 偵探挑戰</title>
+    <style>
+        /* 視覺風格：日本偵探動漫風格
+           配色方案：深藍 (#001f3f), 亮藍 (#0074D9), 紅 (#FF4136), 金 (#FFD700), 白 (#FFFFFF)
+        */
+        :root {
+            --deep-blue: #021027;
+            --bright-blue: #0074D9;
+            --accent-red: #FF4136;
+            --gold: #FFD700;
+            --off-white: #f5f5f5;
+            --case-paper: #ffffff;
+        }
+
+        body {
+            background-color: var(--deep-blue);
+            color: var(--off-white);
+            font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--bright-blue);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 25px rgba(0, 116, 217, 0.3);
+            position: relative;
+        }
+
+        /* 標題裝飾 */
+        h1 {
+            text-align: center;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 3px double var(--gold);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        /* 案件卡片風格 */
+        .case-card {
+            background-color: var(--case-paper);
+            color: #333;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 5px 5px 0px var(--gold);
+            border-left: 10px solid var(--accent-red);
+        }
+
+        .case-header {
+            font-size: 14px;
+            color: #777;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* 選項按鈕 */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ccc;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--bright-blue);
+            background-color: #eef7ff;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background-color: #2ecc71 !important;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--accent-red) !important;
+            color: white;
+            border-color: #c0392b;
+        }
+
+        /* 底部解析與控制 */
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none; /* 預設隱藏 */
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback-area.correct-mode { background: #d4edda; color: #155724; border-left: 5px solid #28a745; }
+        .feedback-area.wrong-mode { background: #f8d7da; color: #721c24; border-left: 5px solid #dc3545; }
+
+        .explanation {
+            margin-top: 10px;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .next-btn {
+            background: var(--gold);
+            color: var(--deep-blue);
+            border: none;
+            padding: 12px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none; /* 回答後才顯示 */
+            box-shadow: 0 4px 0 #b8860b;
+        }
+
+        .next-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b8860b; }
+
+        /* 結果畫面 */
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .final-score {
+            font-size: 64px;
+            color: var(--gold);
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .comment {
+            font-size: 20px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            background: var(--bright-blue);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 手機 RWD */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .question-text { font-size: 18px; }
+            .option-btn { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <h1>調查案件：國小高年級數學</h1>
+        <div class="case-card">
+            <div class="case-header">
+                <span id="case-num">CASE: 01 / 15</span>
+                <span id="score-now">SCORE: 0</span>
+            </div>
+            <div class="question-text" id="q-text">讀取卷宗中...</div>
+            <div class="options-list" id="options-box">
+                </div>
+        </div>
+
+        <div id="feedback-ui" class="feedback-area">
+            <b id="result-title">推理結果</b>
+            <div class="explanation" id="exp-text"></div>
+        </div>
+
+        <div class="footer-nav">
+            <button id="btn-next" class="next-btn" onclick="goNext()">下一個案件 →</button>
+        </div>
+    </div>
+
+    <div id="result-ui" class="result-screen">
+        <h1>調查報告完成</h1>
+        <div class="final-score" id="total-score">0</div>
+        <div class="comment" id="total-comment"></div>
+        <button class="restart-btn" onclick="resetGame()">重啟調查</button>
+    </div>
+</div>
+
+<script>
+    /* ================================================================
+       【學生修改區】
+       只要修改下方 questions 陣列裡的內容，就可以換成不同科目。
+       q: 題目
+       o: 選項 (系統會自動打亂順序，所以正確答案可以先放在第一個)
+       a: 正確答案在 o 陣列中的原始位置 (0 代表第一個)
+       e: 解答說明
+       ================================================================
+    */
+    const questions = [
+        // 前 10 題：基礎
+        { q: "12 和 18 的最大公因數是多少？", o: ["6", "3", "36"], a: 0, e: "12的因數有1,2,3,4,6,12；18的因數有1,2,3,6,9,18。公因數中最大的是6。" },
+        { q: "正方體的邊長是 5 公分，體積是多少？", o: ["125 立方公分", "25 立方公分", "150 立方公分"], a: 0, e: "體積 = 邊長 × 邊長 × 邊長，5 × 5 × 5 = 125。" },
+        { q: "小數 0.35 換算成百分率是多少？", o: ["35%", "3.5%", "0.35%"], a: 0, e: "0.35 乘以 100 等於 35%。" },
+        { q: "三角形面積公式為何？", o: ["底×高÷2", "底×高", "(上底+下底)×高÷2"], a: 0, e: "這是三角形的基本公式，記得要除以 2。" },
+        { q: "下列哪一個數是 3 的倍數？", o: ["123", "124", "125"], a: 0, e: "各個位數加起來是 3 的倍數，則該數即為 3 的倍數。1+2+3=6。" },
+        { q: "25 的 40% 是多少？", o: ["10", "15", "5"], a: 0, e: "25 × 0.4 = 10。" },
+        { q: "直徑 10 公分的圓，其周長約為多少？(圓周率3.14)", o: ["31.4", "15.7", "78.5"], a: 0, e: "圓周長 = 直徑 × 3.14 = 10 × 3.14 = 31.4。" },
+        { q: "2 小時 15 分鐘等於多少分鐘？", o: ["135 分鐘", "115 分鐘", "125 分鐘"], a: 0, e: "2 × 60 + 15 = 120 + 15 = 135。" },
+        { q: "1.2 公斤等於多少公克？", o: ["1200 公克", "120 公克", "12000 公克"], a: 0, e: "1 公斤 = 1000 公克，1.2 × 1000 = 1200。" },
+        { q: "一個披薩平分成 8 塊，小明吃了 3 塊，是吃了多少個披薩？", o: ["3/8 個", "1/3 個", "5/8 個"], a: 0, e: "平分成 8 份，每一份是 1/8，三份就是 3/8。" },
+        
+        // 後 5 題：挑戰
+        { q: "【挑戰】長 10m、寬 8m 的長方形，比例尺 1:200 的縮圖面積是多少？", o: ["20 平方公分", "40 平方公分", "10 平方公分"], a: 0, e: "長變 5cm，寬變 4cm，面積 5 × 4 = 20。" },
+        { q: "【挑戰】雞兔同籠，共 10 隻，腳共 32 隻，兔有幾隻？", o: ["6 隻", "4 隻", "5 隻"], a: 0, e: "假設全雞有 20 隻腳，多出 12 隻腳，12÷2=6 隻兔。" },
+        { q: "【挑戰】時速 60 公里的車子，行駛 150 公里需多久？", o: ["2.5 小時", "2 小時 15 分", "3 小時"], a: 0, e: "150 ÷ 60 = 2.5 小時。" },
+        { q: "【挑戰】一瓶飲料連瓶重 600g，喝掉一半後連瓶重 350g，瓶重多少？", o: ["100g", "50g", "150g"], a: 0, e: "飲料的一半是 600 - 350 = 250g，全飲料 500g，瓶子 600 - 500 = 100g。" },
+        { q: "【挑戰】五邊形的內角和是多少度？", o: ["540 度", "360 度", "720 度"], a: 0, e: "(5-2) × 180 = 540 度。" }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // 初始化網頁
+    function init() {
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        isAnswered = false;
+        const q = questions[currentIdx];
+        
+        // 更新進度與分數
+        document.getElementById('case-num').innerText = `CASE: ${String(currentIdx + 1).padStart(2, '0')} / ${questions.length}`;
+        document.getElementById('score-now').innerText = `SCORE: ${score}`;
+        document.getElementById('q-text').innerText = q.q;
+        
+        // 隱藏解析與下一題按鈕
+        document.getElementById('feedback-ui').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'none';
+
+        // 準備選項 (洗牌)
+        const optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = '';
+
+        // 建立帶有原始索引的物件陣列，方便洗牌後追蹤正確答案
+        let shuffledOptions = q.o.map((text, index) => ({ text, index }));
+        shuffledOptions.sort(() => Math.random() - 0.5); // 隨機洗牌
+
+        const labels = ['A', 'B', 'C'];
+        shuffledOptions.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<b>${labels[i]}.</b> ${opt.text}`;
+            btn.onclick = () => checkAnswer(btn, opt.index, q.a, shuffledOptions, q.e);
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(clickedBtn, selectedIdx, correctIdx, currentShuffled, explanation) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        const feedback = document.getElementById('feedback-ui');
+        const resTitle = document.getElementById('result-title');
+        const expText = document.getElementById('exp-text');
+        const labels = ['A', 'B', 'C'];
+
+        // 尋找正確答案目前在 A, B, C 的哪一個位置
+        const correctPosInShuffle = currentShuffled.findIndex(o => o.index === correctIdx);
+        const correctLabel = labels[correctPosInShuffle];
+        const correctText = currentShuffled[correctPosInShuffle].text;
+
+        if (selectedIdx === correctIdx) {
+            score += 10;
+            clickedBtn.classList.add('correct');
+            feedback.className = "feedback-area correct-mode";
+            resTitle.innerText = "● 推理成功！";
+            expText.innerText = "線索完全符合！" + explanation;
+        } else {
+            clickedBtn.classList.add('wrong');
+            // 標示出正確的那一個
+            allBtns[correctPosInShuffle].classList.add('correct');
+            feedback.className = "feedback-area wrong-mode";
+            resTitle.innerText = "× 推理失敗！";
+            expText.innerHTML = `正確線索應為 <b>(${correctLabel}) ${correctText}</b>。<br>${explanation}`;
+        }
+
+        // 顯示解析與下一題按鈕
+        feedback.style.display = 'block';
+        document.getElementById('btn-next').style.display = 'block';
+        document.getElementById('score-now').innerText = `SCORE: ${score}`;
+        
+        // 停用所有按鈕
+        allBtns.forEach(b => b.disabled = true);
+    }
+
+    function goNext() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            renderQuestion();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        document.getElementById('quiz-ui').style.display = 'none';
+        const resUI = document.getElementById('result-ui');
+        resUI.style.display = 'block';
+        
+        const totalScore = document.getElementById('total-score');
+        totalScore.innerText = score;
+
+        const comment = document.getElementById('total-comment');
+        if (score >= 130) {
+            comment.innerText = "完美破案！你已經掌握大部分觀念。你就是本世紀最強的小偵探！";
+        } else if (score >= 90) {
+            comment.innerText = "表現不錯！再複習幾個觀念，就能更穩。真相離你不遠了！";
+        } else {
+            comment.innerText = "線索還有點混亂，重新挑戰一次，下一輪就能抓到關鍵重點。加油！";
+        }
+    }
+
+    function resetGame() {
+        currentIdx = 0;
+        score = 0;
+        document.getElementById('quiz-ui').style.display = 'block';
+        document.getElementById('result-ui').style.display = 'none';
+        renderQuestion();
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
